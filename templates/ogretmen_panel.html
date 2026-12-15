@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block baslik %}Öğretmen paneli{% endblock %}
+{% block icerik %}
+<h1>Öğretmen paneli</h1>
+{% if g.kullanici.brans %}
+  <p>{{ g.kullanici.brans }}, saatlik {{ g.kullanici.ucret }} TL. <a href="{{ url_for('teacher.profil') }}">Profili düzenle</a></p>
+{% else %}
+  <p class="mesaj uyari">Öğrencilerin sizi görebilmesi için önce <a href="{{ url_for('teacher.profil') }}">profilinizi doldurun</a>.</p>
+{% endif %}
+
+<section class="kutu">
+  <h2>Gelen randevular</h2>
+  {% for r in randevular %}
+    <div class="satir">
+      <div class="zaman"><strong>{{ r.saat }}</strong> {{ r.tarih | tarih_tr }}</div>
+      <div class="bilgi"><strong>{{ r.ogrenci_ad }}</strong><br>{{ r.ogrenci_eposta }}</div>
+      <span class="durum {{ r.durum }}">{{ r.durum | durum_adi }}</span>
+      {% if r.durum == "beklemede" %}
+        <div class="islemler">
+          <form method="post" action="{{ url_for('teacher.randevu_yanitla', randevu_id=r.id, islem='onayla') }}"><button>Onayla</button></form>
+          <form method="post" action="{{ url_for('teacher.randevu_yanitla', randevu_id=r.id, islem='reddet') }}"><button class="ikincil">Reddet</button></form>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <p>Henüz randevu isteği yok.</p>
+  {% endfor %}
+</section>
+
+<section class="kutu">
+  <h2>Müsait saatlerim</h2>
+  <form class="yatay" method="post" action="{{ url_for('teacher.saat_ekle') }}">
+    <div>
+      <label for="tarih">Tarih</label>
+      <input id="tarih" name="tarih" type="date" min="{{ bugun }}" required>
+    </div>
+    <div>
+      <label for="saat">Saat</label>
+      <select id="saat" name="saat" required>
+        {% for saat in ders_saatleri %}<option>{{ saat }}</option>{% endfor %}
+      </select>
+    </div>
+    <button>Saat ekle</button>
+  </form>
+  {% for s in saatler %}
+    <div class="satir">
+      <div class="zaman"><strong>{{ s.saat }}</strong> {{ s.tarih | tarih_tr }}</div>
+      <span class="durum {{ 'dolu' if s.dolu else 'bos' }}">{{ "Dolu" if s.dolu else "Boş" }}</span>
+    </div>
+  {% else %}
+    <p>Gelecek için eklenmiş saatiniz yok.</p>
+  {% endfor %}
+</section>
+{% endblock %}

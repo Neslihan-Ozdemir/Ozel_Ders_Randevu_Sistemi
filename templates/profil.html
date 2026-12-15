@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block baslik %}Profil{% endblock %}
+{% block icerik %}
+{% set secili = request.form.get("brans", g.kullanici.brans) %}
+<section class="kutu dar">
+  <h1>Profil</h1>
+  <form method="post">
+    <label for="brans">Branş</label>
+    <select id="brans" name="brans" required>
+      <option value="">Seçin</option>
+      {% for brans in branslar %}
+        <option {% if brans == secili %}selected{% endif %}>{{ brans }}</option>
+      {% endfor %}
+    </select>
+    <label for="ucret">Saatlik ücret (TL)</label>
+    <input id="ucret" name="ucret" type="number" min="1" max="{{ en_yuksek_ucret }}" step="1" required
+           value="{{ request.form.get('ucret', g.kullanici.ucret or '') }}">
+    <button>Kaydet</button>
+  </form>
+</section>
+{% endblock %}
