@@ -1,0 +1,63 @@
+{#
+  Ortak sayfa düzeni. Diğer sayfalar şöyle başlar:
+
+    {% extends "base.html" %}
+    {% block baslik %}Giriş Yap{% endblock %}
+    {% block icerik %} ... sayfanın içeriği ... {% endblock %}
+
+  Her sayfada hazır gelen değişkenler: kullanici (giriş yoksa None), menu.
+  "icerik" bloğunu doldurmayan çağrıda karşılama ya da hata sayfası görünür.
+#}
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}{{ hata_basligi or "Ana Sayfa" }}{% endblock %} | Özel Ders Randevu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="ust-menu">
+    <div class="kapsayici ust-menu-ic">
+      <a class="marka" href="{{ url_for('ana_sayfa') }}">Özel Ders Randevu</a>
+      <nav class="menu" aria-label="Ana menü">
+        {% for oge in menu %}
+        <a href="{{ oge.adres }}"{% if oge.aktif %} class="aktif" aria-current="page"{% endif %}>{{ oge.baslik }}</a>
+        {% endfor %}
+      </nav>
+      {% if kullanici %}
+      <span class="kullanici-bilgisi">{{ kullanici.ad }} <small>{{ "Öğretmen" if kullanici.rol == "ogretmen" else "Öğrenci" }}</small></span>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="kapsayici">
+    {% for tur, mesaj in get_flashed_messages(with_categories=true) %}
+    <p class="mesaj mesaj-{{ tur }}" role="{{ 'alert' if tur == 'hata' else 'status' }}">{{ mesaj }}</p>
+    {% endfor %}
+
+    {% block icerik %}
+    {% if hata_kodu %}
+    <section class="karsilama">
+      <p class="soluk">Hata {{ hata_kodu }}</p>
+      <h1>{{ hata_basligi }}</h1>
+      <p>{{ hata_aciklamasi }}</p>
+      <a class="buton" href="{{ url_for('ana_sayfa') }}">Ana sayfaya dön</a>
+    </section>
+    {% else %}
+    <section class="karsilama">
+      <h1>Özel ders için uygun saati bulun</h1>
+      <p>Öğrenciler branşa göre öğretmen arar ve boş bir saate randevu alır. Öğretmenler müsait saatlerini ekler, gelen istekleri yanıtlar.</p>
+      {% if not kullanici %}
+      <p class="buton-grubu">
+        {% for oge in menu %}
+        <a class="buton{% if not loop.last %} buton-ikincil{% endif %}" href="{{ oge.adres }}">{{ oge.baslik }}</a>
+        {% endfor %}
+      </p>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% endblock %}
+  </main>
+</body>
+</html>

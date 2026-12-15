@@ -1,0 +1,177 @@
+/* Özel Ders Randevu Sistemi - ortak görünüm
+   Sayfalarda kullanılacak sınıflar:
+     kart, kart-listesi            kutu içinde içerik / yan yana kartlar
+     form, form-alani              dikey form / etiket + giriş alanı
+     arama                         yan yana arama alanı ve butonu
+     buton, buton-ikincil, buton-tehlike, buton-kucuk, buton-grubu
+     tablo-kapsayici > table       dar ekranda yana kaydırılan tablo
+     durum durum-{{ r.durum }}     randevu durumu etiketi
+     mesaj mesaj-basari|hata|uyari|bilgi   (flash kategorileri)
+     soluk, bos                    ikincil yazı / "kayıt yok" yazısı */
+
+:root {
+  --zemin: #f4f6f5;
+  --yuzey: #ffffff;
+  --yazi: #1c2b2a;
+  --yazi-soluk: #556664;
+  --cizgi: #d5dddb;
+  --ana: #0f5f5c;
+  --ana-koyu: #0a4745;
+  --ana-acik: #e2efed;
+  --yesil: #1d6b3a;
+  --yesil-acik: #e0f1e6;
+  --sari: #7a5200;
+  --sari-acik: #fdf0d0;
+  --kirmizi: #a5281f;
+  --kirmizi-acik: #fae4e2;
+  --gri-acik: #e8ecec;
+  --kose: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--yazi);
+  font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3 { margin: 0 0 0.75rem; line-height: 1.25; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--ana); }
+
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+.kapsayici { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+main.kapsayici { padding-top: 2rem; padding-bottom: 3rem; }
+.soluk { color: var(--yazi-soluk); }
+.bos { padding: 1.5rem; color: var(--yazi-soluk); text-align: center; }
+
+/* Üst menü */
+.ust-menu { background: var(--ana-koyu); color: #fff; }
+.ust-menu-ic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  min-height: 60px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.marka { margin-right: auto; color: #fff; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.menu a { padding: 0.5rem 0.75rem; border-radius: 6px; color: #dcebe9; text-decoration: none; }
+.menu a:hover { background: var(--ana); color: #fff; }
+.menu a.aktif { background: #fff; color: var(--ana-koyu); font-weight: 600; }
+.kullanici-bilgisi { overflow-wrap: anywhere; }
+.kullanici-bilgisi small { color: #b6d0cd; }
+
+/* Karşılama ve hata sayfası */
+.karsilama { max-width: 620px; padding: 2rem 0; }
+.karsilama h1 { font-size: 2.1rem; }
+.karsilama p { font-size: 1.05rem; }
+
+/* Mesajlar */
+.mesaj {
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: var(--kose);
+  background: var(--ana-acik);
+  color: var(--ana-koyu);
+}
+.mesaj-basari { background: var(--yesil-acik); color: var(--yesil); }
+.mesaj-uyari { background: var(--sari-acik); color: var(--sari); }
+.mesaj-hata { background: var(--kirmizi-acik); color: var(--kirmizi); }
+
+/* Kartlar */
+.kart {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  background: var(--yuzey);
+  overflow-wrap: anywhere;
+}
+.kart > :last-child { margin-bottom: 0; }
+.kart-listesi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 1rem;
+}
+.kart-listesi .kart { margin: 0; }
+
+/* Butonlar */
+.buton {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--ana);
+  border-radius: 6px;
+  background: var(--ana);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.buton:hover { background: var(--ana-koyu); }
+.buton-ikincil { background: var(--yuzey); color: var(--ana); }
+.buton-ikincil:hover { background: var(--ana-acik); }
+.buton-tehlike { border-color: var(--kirmizi); background: var(--yuzey); color: var(--kirmizi); }
+.buton-tehlike:hover { background: var(--kirmizi); color: #fff; }
+.buton-kucuk { padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+.buton:disabled { opacity: 0.55; cursor: not-allowed; }
+.buton-grubu { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.buton-grubu form { margin: 0; }
+
+/* Formlar */
+.form { max-width: 440px; }
+.form-alani { margin-bottom: 1rem; }
+.form-alani label { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]), select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #82918f;
+  border-radius: 6px;
+  background: var(--yuzey);
+  color: inherit;
+  font: inherit;
+}
+.form-alani small { color: var(--yazi-soluk); }
+.arama { display: flex; gap: 0.5rem; max-width: 520px; margin-bottom: 1.5rem; }
+.arama input { flex: 1; min-width: 0; }
+
+/* Tablolar */
+.tablo-kapsayici {
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--cizgi);
+  border-radius: var(--kose);
+  background: var(--yuzey);
+}
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--cizgi); text-align: left; white-space: nowrap; }
+th { background: var(--ana-acik); color: var(--ana-koyu); font-size: 0.9rem; }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* Randevu durumları */
+.durum { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--gri-acik); font-size: 0.875rem; font-weight: 600; }
+.durum-beklemede { background: var(--sari-acik); color: var(--sari); }
+.durum-onaylandi { background: var(--yesil-acik); color: var(--yesil); }
+.durum-reddedildi { background: var(--kirmizi-acik); color: var(--kirmizi); }
+.durum-iptal { background: var(--gri-acik); color: var(--yazi-soluk); }
+
+/* Telefon */
+@media (max-width: 640px) {
+  main.kapsayici { padding-top: 1.25rem; }
+  .karsilama { padding: 0.5rem 0; }
+  .karsilama h1 { font-size: 1.7rem; }
+  .menu { order: 3; width: 100%; margin: 0 -0.75rem; }
+  .kart { padding: 1.1rem; }
+}
