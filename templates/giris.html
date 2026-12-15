@@ -1,0 +1,35 @@
+{#
+  Giriş sayfası (Sevim). auth.py içindeki giris() fonksiyonu gösterir.
+  auth.py'den gelen değişken:
+    form : {"eposta"} hatalı girişte yazılan e-posta korunur
+  Hata ve başarı mesajlarını base.html gösterir.
+  Tarayıcıdaki kontroller (required, type="email") yalnızca kolaylık
+  içindir; asıl kontrol auth.py'dedir.
+#}
+{% extends "base.html" %}
+{% block baslik %}Giriş Yap{% endblock %}
+{% block icerik %}
+<h1>Giriş Yap</h1>
+
+<div class="kart form">
+  <form method="post" action="{{ url_for('auth.giris') }}">
+    <div class="form-alani">
+      <label for="eposta">E-posta</label>
+      <input type="email" id="eposta" name="eposta" value="{{ form.eposta }}"
+             required autocomplete="email">
+    </div>
+
+    <div class="form-alani">
+      <label for="sifre">Şifre</label>
+      <input type="password" id="sifre" name="sifre"
+             required autocomplete="current-password">
+    </div>
+
+    <p class="buton-grubu">
+      <button type="submit" class="buton">Giriş Yap</button>
+    </p>
+  </form>
+
+  <p class="soluk">Hesabınız yok mu? <a href="{{ url_for('auth.kayit') }}">Kayıt olun</a></p>
+</div>
+{% endblock %}
