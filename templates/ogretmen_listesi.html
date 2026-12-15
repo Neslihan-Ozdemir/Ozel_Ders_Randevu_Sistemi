@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block baslik %}Öğretmen Bul{% endblock %}
+{% block icerik %}
 <h1>Öğretmen Bul</h1>
 
 <form method="get" action="{{ url_for('student.ogretmen_listesi') }}" class="arama" role="search">

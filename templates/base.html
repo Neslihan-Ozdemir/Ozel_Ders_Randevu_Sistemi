@@ -19,7 +19,7 @@
 <body>
   <header class="ust-menu">
     <div class="kapsayici ust-menu-ic">
-      <a class="marka" href="{{ url_for('ana_sayfa') }}">Özel Ders Randevu</a>
+      <a class="marka" href="{{ url_for('ana_sayfa') }}">Özel Ders Randevu Sistemi</a>
       <nav class="menu" aria-label="Ana menü">
         {% for oge in menu %}
         <a href="{{ oge.adres }}"{% if oge.aktif %} class="aktif" aria-current="page"{% endif %}>{{ oge.baslik }}</a>

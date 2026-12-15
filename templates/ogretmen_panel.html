@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block baslik %}Öğretmen paneli{% endblock %}
+{% block icerik %}
+<h1>Öğretmen paneli</h1>
+{% if g.kullanici.brans %}
+  <p>
+    {{ g.kullanici.brans }},
+    saatlik {{ g.kullanici.saatlik_ucret|int if g.kullanici.saatlik_ucret is not none else "-" }} TL.
+    <a href="{{ url_for('teacher.profil') }}">Profili düzenle</a>
+  </p>
+{% else %}
+  <p class="mesaj mesaj-uyari">Öğrencilerin sizi görebilmesi için önce
+    <a href="{{ url_for('teacher.profil') }}">profilinizi doldurun</a>.</p>
+{% endif %}
+
+<h2 style="margin-top: 2rem;">Gelen randevular</h2>
+{% if randevular %}
+  <div class="tablo-kapsayici">
+    <table>
+      <thead>
+        <tr>
+          <th>Tarih</th>
+          <th>Saat</th>
+          <th>Öğrenci</th>
+          <th>Durum</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in randevular %}
+          <tr>
+            <td>{{ r.tarih }}</td>
+            <td>{{ r.saat }}</td>
+            <td><strong>{{ r.ogrenci_ad }}</strong><br><span class="soluk">{{ r.ogrenci_eposta }}</span></td>
+            <td><span class="durum durum-{{ r.durum }}">{{ r.durum|durum_adi }}</span></td>
+            <td>
+              {% if r.durum == "beklemede" %}
+                <div class="buton-grubu">
+                  <form method="post" action="{{ url_for('teacher.randevu_yanitla', randevu_id=r.id, islem='onayla') }}">
+                    <button type="submit" class="buton buton-kucuk">Onayla</button>
+                  </form>
+                  <form method="post" action="{{ url_for('teacher.randevu_yanitla', randevu_id=r.id, islem='reddet') }}">
+                    <button type="submit" class="buton buton-tehlike buton-kucuk">Reddet</button>
+                  </form>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="kart bos">Henüz randevu isteği yok.</div>
+{% endif %}
+
+<h2 style="margin-top: 2rem;">Müsait saatlerim</h2>
+<div class="kart">
+  <form method="post" action="{{ url_for('teacher.saat_ekle') }}" class="arama">
+    <input id="tarih" name="tarih" type="date" min="{{ bugun }}" required aria-label="Tarih">
+    <select id="saat" name="saat" required aria-label="Saat">
+      {% for saat in ders_saatleri %}<option>{{ saat }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="buton">Saat ekle</button>
+  </form>
+
+  {% if saatler %}
+    <div class="tablo-kapsayici">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Saat</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in saatler %}
+            <tr>
+              <td>{{ s.tarih }}</td>
+              <td>{{ s.saat }}</td>
+              <td>
+                {% if s.dolu %}
+                  <span class="durum durum-beklemede">Dolu</span>
+                {% else %}
+                  <span class="durum durum-onaylandi">Boş</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="bos">Gelecek için eklenmiş saatiniz yok.</p>
+  {% endif %}
+</div>
+{% endblock %}

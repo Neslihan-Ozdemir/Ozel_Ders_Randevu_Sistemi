@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block baslik %}Randevularım{% endblock %}
+{% block icerik %}
 <h1>Randevularım</h1>
 
 {% if randevular %}
@@ -38,7 +39,7 @@
       </tbody>
     </table>
   </div>
-  <p class="soluk">Randevu, ders saatine 24 saatten fazla varken iptal edilebilir.</p>
+  <p class="soluk">Randevu, ders saatine 24 saat veya daha fazla varken iptal edilebilir.</p>
 {% else %}
   <div class="kart bos">
     <p>Henüz randevunuz yok.</p>

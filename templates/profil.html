@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block baslik %}Profil{% endblock %}
+{% block icerik %}
+{% set secili = request.form.get("brans", g.kullanici.brans) %}
+{% set kayitli_ucret = g.kullanici.saatlik_ucret|int if g.kullanici.saatlik_ucret is not none else "" %}
+<section class="kart form">
+  <h1>Profil</h1>
+  <form method="post">
+    <div class="form-alani">
+      <label for="brans">Branş</label>
+      <select id="brans" name="brans" required>
+        <option value="">Seçin</option>
+        {% for brans in branslar %}
+          <option {% if brans == secili %}selected{% endif %}>{{ brans }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-alani">
+      <label for="ucret">Saatlik ücret (TL)</label>
+      <input id="ucret" name="ucret" type="number" min="1" max="{{ en_yuksek_ucret }}" step="1" required
+             value="{{ request.form.get('ucret', kayitli_ucret) }}">
+    </div>
+    <button type="submit" class="buton">Kaydet</button>
+  </form>
+</section>
+{% endblock %}

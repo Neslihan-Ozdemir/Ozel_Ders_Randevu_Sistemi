@@ -1,0 +1,55 @@
+{#
+  Kayıt sayfası (Sevim). auth.py içindeki kayit() fonksiyonu gösterir.
+  auth.py'den gelen değişkenler:
+    form        : {"ad", "eposta", "rol"} hatalı gönderimde yazılanlar korunur
+    roller      : {"ogretmen": "Öğretmen", "ogrenci": "Öğrenci"}
+    sifre_en_az : 6
+  Hata ve başarı mesajlarını base.html gösterir.
+  Tarayıcıdaki kontroller (required, minlength, type="email") yalnızca
+  kolaylık içindir; asıl kontrol auth.py'dedir.
+#}
+{% extends "base.html" %}
+{% block baslik %}Kayıt Ol{% endblock %}
+{% block icerik %}
+<h1>Kayıt Ol</h1>
+
+<div class="kart form">
+  <form method="post" action="{{ url_for('auth.kayit') }}">
+    <div class="form-alani">
+      <label for="ad">Ad Soyad</label>
+      <input type="text" id="ad" name="ad" value="{{ form.ad }}"
+             required autocomplete="name">
+    </div>
+
+    <div class="form-alani">
+      <label for="eposta">E-posta</label>
+      <input type="email" id="eposta" name="eposta" value="{{ form.eposta }}"
+             required autocomplete="email">
+    </div>
+
+    <div class="form-alani">
+      <label for="sifre">Şifre</label>
+      <input type="password" id="sifre" name="sifre"
+             required minlength="{{ sifre_en_az }}" autocomplete="new-password"
+             aria-describedby="sifre-aciklama">
+      <small id="sifre-aciklama">En az {{ sifre_en_az }} karakter.</small>
+    </div>
+
+    <div class="form-alani">
+      <label for="rol">Rol</label>
+      <select id="rol" name="rol" required>
+        <option value="" disabled{% if not form.rol %} selected{% endif %}>Seçiniz</option>
+        {% for deger, ad in roller.items() %}
+        <option value="{{ deger }}"{% if form.rol == deger %} selected{% endif %}>{{ ad }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <p class="buton-grubu">
+      <button type="submit" class="buton">Kayıt Ol</button>
+    </p>
+  </form>
+
+  <p class="soluk">Hesabınız var mı? <a href="{{ url_for('auth.giris') }}">Giriş yapın</a></p>
+</div>
+{% endblock %}
