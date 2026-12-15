@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Öğretmen Bul</h1>
+
+<form method="get" action="{{ url_for('student.ogretmen_listesi') }}" class="arama" role="search">
+  <input type="text" id="brans" name="brans" value="{{ brans }}"
+         placeholder="Branş ara (örneğin: Matematik)" aria-label="Branş">
+  <button type="submit" class="buton">Ara</button>
+  {% if brans %}
+    <a href="{{ url_for('student.ogretmen_listesi') }}" class="buton buton-ikincil">Temizle</a>
+  {% endif %}
+</form>
+
+{% if ogretmenler %}
+  <div class="kart-listesi">
+    {% for ogretmen in ogretmenler %}
+      <div class="kart">
+        <h3>{{ ogretmen.ad }}</h3>
+        <p class="soluk">
+          {{ ogretmen.brans or "Branş belirtilmemiş" }}<br>
+          {% if ogretmen.saatlik_ucret is not none %}
+            Saatlik ücret: {{ "%.0f"|format(ogretmen.saatlik_ucret) }} TL
+          {% else %}
+            Ücret belirtilmemiş
+          {% endif %}
+        </p>
+        <a href="{{ url_for('student.ogretmen_listesi', brans=brans, ogretmen_id=ogretmen.id) }}#bos-saatler"
+           class="buton buton-ikincil buton-kucuk">Boş saatleri gör</a>
+      </div>
+    {% endfor %}
+  </div>
+{% elif brans %}
+  <div class="kart bos">"{{ brans }}" branşında öğretmen bulunamadı.</div>
+{% else %}
+  <div class="kart bos">Henüz kayıtlı öğretmen yok.</div>
+{% endif %}
+
+{% if secili_ogretmen %}
+  <h2 id="bos-saatler" style="margin-top: 2rem;">{{ secili_ogretmen.ad }}: boş saatler</h2>
+  {% if bos_saatler %}
+    <div class="tablo-kapsayici">
+      <table>
+        <thead>
+          <tr>
+            <th>Tarih</th>
+            <th>Saat</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in bos_saatler %}
+            <tr>
+              <td>{{ s.tarih }}</td>
+              <td>{{ s.saat }}</td>
+              <td>
+                <form method="post" action="{{ url_for('student.randevu_al') }}">
+                  <input type="hidden" name="ogretmen_id" value="{{ secili_ogretmen.id }}">
+                  <input type="hidden" name="tarih" value="{{ s.tarih }}">
+                  <input type="hidden" name="saat" value="{{ s.saat }}">
+                  <input type="hidden" name="brans" value="{{ brans }}">
+                  <button type="submit" class="buton buton-kucuk">Randevu Al</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="kart bos">Bu öğretmenin şu an boş saati yok.</div>
+  {% endif %}
+{% endif %}
+{% endblock %}

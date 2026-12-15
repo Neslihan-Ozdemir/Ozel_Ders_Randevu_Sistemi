@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Randevularım</h1>
+
+{% if randevular %}
+  <div class="tablo-kapsayici">
+    <table>
+      <thead>
+        <tr>
+          <th>Öğretmen</th>
+          <th>Branş</th>
+          <th>Tarih</th>
+          <th>Saat</th>
+          <th>Durum</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for randevu in randevular %}
+          <tr>
+            <td>{{ randevu.ogretmen_adi }}</td>
+            <td>{{ randevu.brans or "-" }}</td>
+            <td>{{ randevu.tarih }}</td>
+            <td>{{ randevu.saat }}</td>
+            <td><span class="durum durum-{{ randevu.durum }}">{{ randevu.durum|durum_adi }}</span></td>
+            <td>
+              {% if randevu.durum in aktif_durumlar and iptal_hazir %}
+                <form method="post"
+                      action="{{ url_for('student.randevu_iptal', randevu_id=randevu.id) }}"
+                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                  <button type="submit" class="buton buton-tehlike buton-kucuk">İptal Et</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="soluk">Randevu, ders saatine 24 saatten fazla varken iptal edilebilir.</p>
+{% else %}
+  <div class="kart bos">
+    <p>Henüz randevunuz yok.</p>
+    <a href="{{ url_for('student.ogretmen_listesi') }}" class="buton">Öğretmen bul</a>
+  </div>
+{% endif %}
+{% endblock %}
