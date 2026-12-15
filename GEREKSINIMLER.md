@@ -19,13 +19,16 @@ Testlere boş veritabanıyla başlamak için uygulamayı durdurun, `instance` kl
 Kayıt olurken öğretmen ya da öğrenci rolü seçilir. Giriş yapan kullanıcı kendi rolünün paneline yönlendirilir.
 
 **G2. Aynı e-postayla ikinci kayıt reddedilir**
-Kayıtlı bir e-postayla tekrar kayıt olunmaya çalışıldığında kayıt yapılmaz ve hata mesajı gösterilir. E-posta karşılaştırmasında büyük/küçük harf farkı gözetilmez (`ali@ornek.com` ile `ALI@ornek.com` aynı sayılır).
+Kayıtlı bir e-postayla tekrar kayıt olunmaya çalışıldığında kayıt yapılmaz ve "Bu e-posta adresi zaten kayıtlı." mesajı gösterilir. E-posta karşılaştırmasında büyük/küçük harf farkı gözetilmez (`ali@ornek.com` ile `ALI@ornek.com` aynı sayılır).
 
 **G3. Şifre en az 6 karakter olmalıdır**
-6 karakterden kısa şifreyle kayıt yapılmaz ve hata mesajı gösterilir. 6 karakterlik şifre kabul edilir.
+6 karakterden kısa şifreyle kayıt yapılmaz ve "Şifre en az 6 karakter olmalıdır." mesajı gösterilir. 6 karakterlik şifre kabul edilir.
 
-**G4. Boş alanla kayıt yapılamaz**
-Ad ya da e-posta boş bırakıldığında (yalnızca boşluk girildiğinde de) kayıt yapılmaz.
+**G4. Boş ya da hatalı alanla kayıt yapılamaz**
+Ad ya da e-posta boş bırakıldığında (yalnızca boşluk girildiğinde de) kayıt yapılmaz ("Ad boş bırakılamaz.", "E-posta boş bırakılamaz."). `ad@alan.uzanti` biçiminde olmayan e-posta reddedilir ("Geçerli bir e-posta adresi girin."). Hatalı gönderimde yazılan ad, e-posta ve rol formda korunur.
+
+**G4a. Hatalı bilgiyle giriş yapılamaz**
+Kayıtlı olmayan e-posta ya da yanlış şifreyle giriş yapılmaz ve "E-posta veya şifre hatalı." mesajı gösterilir. Doğru bilgilerle giriş yapan kullanıcı "Hoş geldiniz, ..." mesajıyla kendi paneline yönlendirilir.
 
 **G5. Giriş yapmamış kişi panellere giremez**
 Giriş yapmadan öğretmen ya da öğrenci sayfalarının adresi açıldığında giriş sayfasına yönlendirilir ve "Bu sayfa için giriş yapmalısınız." uyarısı gösterilir.
@@ -34,21 +37,30 @@ Giriş yapmadan öğretmen ya da öğrenci sayfalarının adresi açıldığınd
 Öğrenci öğretmen sayfalarını, öğretmen öğrenci sayfalarını açtığında "Bu sayfaya erişiminiz yok" hata sayfası (403) gösterilir.
 
 **G7. Çıkış**
-Çıkış yapan kullanıcı panellere giremez (G5 geçerli olur).
+Çıkış yapan kullanıcı "Çıkış yaptınız." mesajıyla giriş sayfasına yönlendirilir ve artık panellere giremez (G5 geçerli olur).
 
 ## 2. Öğretmen tarafı
 
 **G8. Profil düzenleme**
-Öğretmen branşını ve saatlik ücretini kaydedebilir. Branş boş bırakılamaz. Saatlik ücret 0 veya daha büyük bir sayı olmalıdır; negatif değer ya da sayı olmayan değer reddedilir.
+Öğretmen branşını ve saatlik ücretini kaydedebilir.
+- Branş listeden seçilir (Almanca, Biyoloji, Coğrafya, Fizik, İngilizce, Kimya, Matematik, Müzik, Tarih, Türkçe, Yazılım). Seçilmezse "Listeden bir branş seçin." mesajı gösterilir.
+- Saatlik ücret 1 ile 10000 TL arasında tam sayı olmalıdır. 0, negatif, ondalıklı ya da 10000'den büyük değerler "Saatlik ücret 1 ile 10000 TL arasında tam sayı olmalıdır." mesajıyla reddedilir.
+- Başarılı kayıtta "Profil kaydedildi." mesajı gösterilir.
 
 **G9. Müsait saat ekleme**
-Öğretmen tarih ve saat seçerek müsait saat ekleyebilir.
+Öğretmen tarih ve saat seçerek müsait saat ekleyebilir ("Müsait saat eklendi.").
+- Dersler bir saat sürer ve saat başında başlar: 08:00 ile 21:00 arası seçilebilir.
+- Geçmiş bir tarih veya saat eklenemez ("Geçmiş bir tarih veya saat eklenemez.").
+- Profil (branş) doldurulmadan saat eklenemez ("Saat eklemeden önce profilinizi doldurun.").
 
 **G10. Aynı müsait saat iki kez eklenemez**
 Öğretmen aynı tarih ve saati ikinci kez eklemek istediğinde "Bu saati daha önce eklediniz." mesajı gösterilir.
 
 **G11. Randevu onaylama ve reddetme**
-Öğretmen kendisine gelen "Beklemede" durumundaki randevuyu onaylayabilir ya da reddedebilir. Durum öğrencinin "Randevularım" sayfasında da güncellenir.
+Öğretmen kendisine gelen "Beklemede" durumundaki randevuyu onaylayabilir ("Randevu onaylandı.") ya da reddedebilir ("Randevu reddedildi."). Durum öğrencinin "Randevularım" sayfasında da güncellenir.
+- Yalnızca "Beklemede" durumundaki randevular yanıtlanabilir ("Yalnızca bekleyen randevular yanıtlanabilir.").
+- Saati geçmiş randevu onaylanamaz ("Saati geçmiş randevu onaylanamaz.").
+- Öğretmen başka bir öğretmenin randevusunu yanıtlayamaz ("Randevu bulunamadı.").
 
 ## 3. Öğrenci tarafı
 
@@ -84,8 +96,8 @@ Geçmiş bir tarih ya da saate randevu alınmak istendiğinde (örneğin sayfa a
 
 ## 4. Randevu iptali
 
-**G20. 24 saatten fazla varken iptal edilebilir**
-Derse 24 saatten fazla varken öğrenci "İptal Et" butonuyla randevusunu iptal edebilir. Onay sorusundan sonra randevunun durumu "İptal edildi" olur ve "Randevunuz iptal edildi." mesajı gösterilir.
+**G20. 24 saat veya daha fazla varken iptal edilebilir**
+Derse 24 saat veya daha fazla varken (tam 24 saat kala dahil) öğrenci "İptal Et" butonuyla randevusunu iptal edebilir. Onay sorusundan sonra randevunun durumu "İptal edildi" olur ve "Randevunuz iptal edildi." mesajı gösterilir.
 
 **G21. 24 saatten az kaldıysa iptal edilemez**
 Derse 24 saatten az kaldıysa randevu iptal edilmez ve "Derse 24 saatten az kaldığı için randevu iptal edilemez." uyarısı gösterilir. Randevunun durumu değişmez.
